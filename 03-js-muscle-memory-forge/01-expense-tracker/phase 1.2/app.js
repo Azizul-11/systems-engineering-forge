@@ -1,3 +1,10 @@
+const balanceEl=document.createElement("p");
+balanceEl.innerText="Balance: 0";
+const incomeEl=document.createElement("p");
+incomeEl.innerText="Income: 0";
+const expenseEl=document.createElement("p");
+expenseEl.innerText="Expense: 0";
+
 const titleInput=document.createElement("input");
 titleInput.placeholder="'Description (e.g: Salay, Coffee)'";
 const amountInput=document.createElement("input");
@@ -12,6 +19,9 @@ document.body.appendChild(titleInput);
 document.body.appendChild(amountInput);
 document.body.appendChild(addBtn);
 document.body.appendChild(ull);
+document.body.appendChild(balanceEl)
+document.body.appendChild(incomeEl)
+document.body.appendChild(expenseEl)
 
 
 let transactions=JSON.parse(localStorage.getItem("transactions")) || [];
@@ -32,6 +42,17 @@ transactions.forEach(item => {
     renderTransaction(item);
 });
 
+function updateSummary(){
+    const balance=transactions.reduce((sum, item)=> sum+item.amount, 0);
+    const totalBanalce=transactions.filter(item=> item.amount>0).reduce((sum, item)=> sum+item.amount, 0);
+    const totalExpence=transactions.filter(item=> item.amount<0).reduce((sum, item)=> sum+item.amount, 0);
+
+    balanceEl.innerText=`Balance: ${balance}`;
+    incomeEl.innerText=`Income ${totalBanalce}`;
+    expenseEl.innerText=`Expense ${totalExpence}`;
+}
+
+updateSummary()
 
 addBtn.addEventListener("click", function(){
     const title=titleInput.value.trim();
@@ -45,6 +66,7 @@ addBtn.addEventListener("click", function(){
     localStorage.setItem("transactions", JSON.stringify(transactions));
 
     renderTransaction(newTransaction);
+    updateSummary()
 
     amountInput.value="";
     titleInput.value="";
@@ -60,5 +82,6 @@ ull.addEventListener("click", function(event){
             localStorage.setItem("transactions", JSON.stringify(transactions));
 
         liiElement.remove();
+        updateSummary()
     }
 })
