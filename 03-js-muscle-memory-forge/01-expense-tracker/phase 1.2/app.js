@@ -5,6 +5,13 @@ incomeEl.innerText="Income: 0";
 const expenseEl=document.createElement("p");
 expenseEl.innerText="Expense: 0";
 
+const allBtn=document.createElement('button');
+allBtn.innerText="All";
+const incomeBtn=document.createElement('button');
+incomeBtn.innerText="Income";
+const expenseBtn=document.createElement('button');
+expenseBtn.innerText="Expense";
+
 const titleInput=document.createElement("input");
 titleInput.placeholder="'Description (e.g: Salay, Coffee)'";
 const amountInput=document.createElement("input");
@@ -18,6 +25,9 @@ const ull=document.createElement("ul");
 document.body.appendChild(titleInput);
 document.body.appendChild(amountInput);
 document.body.appendChild(addBtn);
+document.body.appendChild(allBtn);
+document.body.appendChild(incomeBtn);
+document.body.appendChild(expenseBtn);
 document.body.appendChild(ull);
 document.body.appendChild(balanceEl)
 document.body.appendChild(incomeEl)
@@ -52,7 +62,25 @@ function updateSummary(){
     expenseEl.innerText=`Expense ${totalExpence}`;
 }
 
-updateSummary()
+updateSummary();
+
+
+function renderFiltered(category){
+    ull.innerHTML="";
+    let filtered=transactions;
+
+    if (category=="income")
+    {
+        filtered=transactions.filter(item=> item.amount > 0);
+    }
+    
+    if(category=="expense")
+    {
+        filtered=transactions.filter(item=> item.amount<0);
+    }
+
+    filtered.forEach(item=> renderTransaction(item));
+}
 
 addBtn.addEventListener("click", function(){
     const title=titleInput.value.trim();
@@ -72,7 +100,6 @@ addBtn.addEventListener("click", function(){
     titleInput.value="";
 })
 
-
 ull.addEventListener("click", function(event){
     if(event.target.tagName=="BUTTON"){
 
@@ -85,3 +112,8 @@ ull.addEventListener("click", function(event){
         updateSummary()
     }
 })
+
+
+allBtn.addEventListener("click", ()=> renderFiltered("all"));
+incomeBtn.addEventListener("click", ()=>renderFiltered("income"));
+expenseBtn.addEventListener("click", ()=>renderFiltered("expense"));
