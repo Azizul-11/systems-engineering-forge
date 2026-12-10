@@ -21,6 +21,9 @@ class Task {
 
 class Dashboard {
     constructor() {
+        this.statsElement=document.createElement('p');
+        this.statsElement.style.fontWeight="bold";
+        document.body.prepend(this.statsElement);
         this.quoteElement = document.createElement('p');
         this.quoteElement.style.fontStyle = "italic";
         document.body.appendChild(this.quoteElement)
@@ -31,6 +34,7 @@ class Dashboard {
         this.tasks.forEach((task) => {
             this.renderTask(task);
         });
+        this.updateStats();
 
         ull.addEventListener('click', (event) => {
             if (event.target.tagName === "BUTTON") {
@@ -46,6 +50,13 @@ class Dashboard {
             }
         })
         this.fetchIntelligence();
+    }
+
+     updateStats(){
+        const total=this.tasks.length;
+        const completed=this.tasks.filter(task=> task.completed).length;
+        const percentage=total===0 ? 0: Math.round((completed/total)*100);
+        this.statsElement.innerText = `${completed} / ${total} Tasks Completed (${percentage}%)`;
     }
 
     renderTask(task) {
@@ -73,11 +84,13 @@ class Dashboard {
         const newTask = new Task(text);
         this.tasks.push(newTask);
         localStorage.setItem("strTask", JSON.stringify(this.tasks))
-        this.renderTask(newTask)
+        this.renderTask(newTask);
+        this.updateStats();
     }
     deleteTask(id) {
         this.tasks = this.tasks.filter(task => task.id != id)
         localStorage.setItem("strTask", JSON.stringify(this.tasks))
+        this.updateStats();
     }
 
     toggleTask(id){
@@ -89,6 +102,7 @@ class Dashboard {
         })
         localStorage.setItem("strTask", JSON.stringify(this.tasks));
         this.filterTask(searchInp.value);
+        this.updateStats();
     }
 
     async fetchIntelligence() {
@@ -115,7 +129,7 @@ class Dashboard {
         filteredTask.forEach((task) => {
             this.renderTask(task);
         });
-    }
+    }   
 }
 
 
